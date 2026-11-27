@@ -1,0 +1,38 @@
+
+name: Build FiXco APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract FiXco ZIP
+        run: |
+          mkdir -p project
+          unzip -o FiXco_Full_Android_Project.zip -d project
+          find project -name settings.gradle -exec dirname {} \; | head -n 1 > project_path.txt
+
+      - name: Build APK
+        run: |
+          PROJECT_DIR=$(cat project_path.txt)
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FiXco-debug-apk
+          path: "**/build/outputs/apk/debug/*.apk"
